@@ -23,7 +23,7 @@ jobs:
   lint:
     runs-on: molecule
     container:
-      image: ghcr.io/msqu-devops/molecule:runner@sha256:457cb1019fdac06739cfd32a6838576f9a63fafc8e80a9d1646409518feaa58d
+      image: ghcr.io/msqu-devops/molecule:runner@sha256:716b026c631c7aab156e2b9083c5ca49b6e80ffd8e9c6b8e901f2e62f51fc383
     steps:
       - name: Checkout repository
         uses: https://github.com/actions/checkout@v7
