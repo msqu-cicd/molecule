@@ -41,6 +41,9 @@ import yaml
 WORKSTATION_INVENTORIES = ["workstations.yml"]
 PLAYBOOK_INVENTORIES = {"github.yml": ["localhost.yml"]}
 SERVER_EXCLUDE = {"workstations.yml", "localhost.yml"}
+# As in the infra ansible.cfg: the inventories' vars beat group_vars/all. With Ansible's default order
+# the check would validate group_vars values that an inventory overrides in the real runs.
+PRECEDENCE = "all_plugins_inventory,all_plugins_play,groups_plugins_inventory,groups_plugins_play,all_inventory,groups_inventory"
 
 FACT_CLAUSE = re.compile(r"ansible_facts|\bansible_(distribution|os_family|virtualization|architecture|pkg_mgr|system|kernel|lsb)")
 # Module next to the generated play: sets ansible_facts['packages'] to an empty dict
@@ -305,7 +308,8 @@ def main():
                 os.symlink(os.path.join(infra_dir, sub), os.path.join(tmp, sub))
         env = dict(os.environ, ANSIBLE_ROLES_PATH=os.path.join(tmp, "roles"), ANSIBLE_STDOUT_CALLBACK="default",
                    ANSIBLE_CALLBACK_RESULT_FORMAT="json", ANSIBLE_CALLBACK_FORMAT_PRETTY="false", ANSIBLE_NOCOLOR="1",
-                   ANSIBLE_INVENTORY_UNPARSED_FAILED="1", ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED="1", ANSIBLE_LOCAL_TEMP=os.path.join(tmp, "tmp"))
+                   ANSIBLE_INVENTORY_UNPARSED_FAILED="1", ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED="1", ANSIBLE_LOCAL_TEMP=os.path.join(tmp, "tmp"),
+                   ANSIBLE_PRECEDENCE=PRECEDENCE)
         # Job containers have no USER; defaults such as lookup('env', 'USER') would come out empty
         env.setdefault("USER", "infra-spec")
         for playbook in sorted({e[0] for e in entries}):

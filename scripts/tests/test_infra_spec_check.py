@@ -55,6 +55,13 @@ class InfraSpecCheck(unittest.TestCase):
         self.assertRegex(out, r"FAIL a\.yml h1: .*: assertion failed: demo_value == 'ok'")
         self.assertNotIn("wrong", out)
 
+    def test_inventory_vars_beat_group_vars_all(self):
+        # infra's ansible.cfg sets this order, Ansible's default is the other way round
+        inventory = "all:\n  hosts:\n    h1:\n  vars:\n    demo_value: ok\n"
+        rc, out = self.run_check({"site.yml": SITE, "inventories/a.yml": inventory, "group_vars/all/demo.yml": "demo_value: wrong\n"})
+        self.assertEqual(rc, 0, out)
+        self.assertIn("a.yml: 1 hosts, ok", out)
+
     def test_unparsable_inventory_fails(self):
         rc, out = self.run_check({"site.yml": SITE, "inventories/a.yml": GOOD, "inventories/b.yml": "all: [unclosed\n"})
         self.assertEqual(rc, 1, out)
