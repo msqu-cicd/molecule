@@ -62,6 +62,12 @@ class InfraSpecCheck(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("a.yml: 1 hosts, ok", out)
 
+    def test_loopback_fact_without_ip_command(self):
+        # the CI image has no ip command, so setup finds no interfaces
+        inventory = "all:\n  hosts:\n    h1:\n      demo_value: \"{{ 'ok' if ansible_facts['lo'].ipv4.address == '127.0.0.1' else 'wrong' }}\"\n"
+        rc, out = self.run_check({"site.yml": SITE, "inventories/a.yml": inventory})
+        self.assertEqual(rc, 0, out)
+
     def test_unparsable_inventory_fails(self):
         rc, out = self.run_check({"site.yml": SITE, "inventories/a.yml": GOOD, "inventories/b.yml": "all: [unclosed\n"})
         self.assertEqual(rc, 1, out)
