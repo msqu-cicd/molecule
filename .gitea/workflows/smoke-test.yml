@@ -24,7 +24,7 @@ jobs:
   apt:
     runs-on: molecule
     container:
-      image: ghcr.io/msqu-devops/molecule:runner@sha256:740278d5076d19491109ccedd72757a7902cf65b44ef76e98088bffa2cd59fda
+      image: ghcr.io/msqu-devops/molecule:runner@sha256:a0575c3a35c5d4f69fb70bb087802dba8d7383c1b201005be8efa3305c0d62ea
     timeout-minutes: 120
     steps:
       - name: Run Ansible/apt molecule tests with this molecule ref
