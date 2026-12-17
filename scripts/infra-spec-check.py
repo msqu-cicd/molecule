@@ -12,9 +12,9 @@ nothing touches the hosts. Clauses that test facts, variables the play's pre_tas
 (set_fact, register) or group_vars computed from facts count as true: CI knows none of them. Like
 infra's pre_tasks the play provides ansible_facts['packages'], here as an empty dict from a stub
 module: the runner's real packages say nothing about the hosts, and package_facts needs the package
-manager's Python bindings, which the CI image's interpreter lacks. The module also sets the loopback
-fact ansible_facts['lo'], which infra's unbound group_vars read: the CI image has no ip command, so
-gathering finds no interfaces there.
+manager's Python bindings, which the CI image's interpreter lacks. The module also sets the facts of
+the interfaces that infra's variables name (lo, eth0), with placeholder addresses for eth0: the CI
+image has no ip command, so gathering finds no interfaces there.
 
 A play's literal hosts: pattern (a list joins with ':') limits the hosts; a templated one
 ("{{ target }}") means all, the infra Makefile's default target. Every entry runs on its own with
@@ -48,14 +48,18 @@ SERVER_EXCLUDE = {"workstations.yml", "localhost.yml"}
 PRECEDENCE = "all_plugins_inventory,all_plugins_play,groups_plugins_inventory,groups_plugins_play,all_inventory,groups_inventory"
 
 FACT_CLAUSE = re.compile(r"ansible_facts|\bansible_(distribution|os_family|virtualization|architecture|pkg_mgr|system|kernel|lsb)")
-# Module next to the generated play: sets ansible_facts['packages'] to an empty dict and the loopback address
+# Module next to the generated play: sets ansible_facts['packages'] to an empty dict and the interface facts
 PACKAGES_MODULE = """#!/usr/bin/python
 from ansible.module_utils.basic import AnsibleModule
 
 
 def main():
     module = AnsibleModule(argument_spec={}, supports_check_mode=True)
-    module.exit_json(changed=False, ansible_facts={"packages": {}, "lo": {"ipv4": {"address": "127.0.0.1"}}})
+    module.exit_json(changed=False, ansible_facts={
+        "packages": {},
+        "lo": {"ipv4": {"address": "127.0.0.1"}},
+        "eth0": {"ipv4": {"address": "192.0.2.1"}, "ipv6": [{"address": "fd00::1"}]},
+    })
 
 
 if __name__ == "__main__":
@@ -247,7 +251,7 @@ def play_text(name, role_dir, cond, hosts="all"):
             },
             "when": [cond],
         })
-    pre = [{"name": "Provide empty package facts (infra's pre_tasks gather the real ones) and the loopback fact", "infra_spec_packages": {}}]
+    pre = [{"name": "Provide empty package facts (infra's pre_tasks gather the real ones) and interface facts", "infra_spec_packages": {}}]
     return yaml.safe_dump([{"name": f"Infra spec check: {name}", "hosts": hosts, "connection": "local",
                             "gather_facts": True, "pre_tasks": pre, "tasks": tasks}], sort_keys=False)
 
