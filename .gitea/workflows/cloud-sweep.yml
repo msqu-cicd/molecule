@@ -34,7 +34,7 @@ jobs:
   hetzner:
     runs-on: molecule
     container:
-      image: ghcr.io/msqu-devops/molecule:runner@sha256:a0575c3a35c5d4f69fb70bb087802dba8d7383c1b201005be8efa3305c0d62ea
+      image: ghcr.io/msqu-devops/molecule:runner@sha256:fb7dc9e0d23b8e7791e39344f4d7a250da02b9ed85ac406a84b8f20d5f50a8c0
     timeout-minutes: 20
     env:
       # the CI-only zone of the DynDNS records (molecule_ddns.domain in Infrastructure/infra, group_vars/all/homelab/cicd/molecule.yml)
@@ -56,7 +56,7 @@ jobs:
   vultr:
     runs-on: molecule
     container:
-      image: ghcr.io/msqu-devops/molecule:runner@sha256:a0575c3a35c5d4f69fb70bb087802dba8d7383c1b201005be8efa3305c0d62ea
+      image: ghcr.io/msqu-devops/molecule:runner@sha256:fb7dc9e0d23b8e7791e39344f4d7a250da02b9ed85ac406a84b8f20d5f50a8c0
     timeout-minutes: 20
     steps:
       - name: Checkout repository
@@ -74,7 +74,7 @@ jobs:
   ec2:
     runs-on: molecule
     container:
-      image: ghcr.io/msqu-devops/molecule:runner@sha256:a0575c3a35c5d4f69fb70bb087802dba8d7383c1b201005be8efa3305c0d62ea
+      image: ghcr.io/msqu-devops/molecule:runner@sha256:fb7dc9e0d23b8e7791e39344f4d7a250da02b9ed85ac406a84b8f20d5f50a8c0
     timeout-minutes: 20
     steps:
       - name: Checkout repository
