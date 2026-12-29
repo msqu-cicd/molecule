@@ -158,7 +158,8 @@ becomes `kvm_memory` (default `'2048'`) and `kvm_vcpus` (`'2'`); `debian_distro`
    with a `sh`/`bash` shebang; `*.sh.j2` templates are skipped, they are not valid shell before rendering)
    - **infra-spec** (next to the tests, no test server): `scripts/infra-spec-check.py` runs the role's
      `tasks/assert.yml` and validates `meta/argument_specs.yml` for every host an Infrastructure/infra playbook
-     applies the role to, with the host's real variables over a local connection. It reads the playbooks'
+     applies the role to, with the host's real variables over a local connection, merged in the order of infra's
+     `ansible.cfg` (an inventory's vars beat `group_vars/all`). It reads the playbooks'
      `roles:`/`include_role` entries and their `when:` (clauses on facts, on `pre_tasks` variables or on
      group_vars computed from facts count as true), checks each entry on its own with its play's `hosts:`
      pattern and uses the inventories of the infra Makefile (server playbooks: every server inventory with
